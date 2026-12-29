@@ -1,0 +1,32 @@
+name: Local artifact download
+description: Download files on a shared self-hosted runner filesystem
+inputs:
+  name:
+    description: Artifact name (letters, digits, dot, underscore, hyphen)
+    required: true
+  storage-root:
+    description: Absolute, pre-provisioned local storage directory
+    default: /var/lib/mostorm/artifacts
+  path:
+    description: New destination directory (must not exist)
+    required: true
+  run-id:
+    description: Source workflow run in the same repository (defaults to current run)
+  run-attempt:
+    description: Exact attempt (defaults to latest available up to current attempt)
+  expected-digest:
+    description: SHA-256 from the upload step, required for other runs
+outputs:
+  artifact-id:
+    description: Repository ID, run ID, attempt and name
+  artifact-digest:
+    description: SHA-256 of the canonical file inventory
+  artifact-size:
+    description: Total file bytes
+  artifact-path:
+    description: Absolute path to the stored or restored files
+  run-attempt:
+    description: Attempt that uploaded the artifact
+runs:
+  using: node24
+  main: index.mjs
