@@ -1,0 +1,35 @@
+name: Local artifact upload
+description: Upload files on a shared self-hosted runner filesystem
+inputs:
+  name:
+    description: Artifact name (letters, digits, dot, underscore, hyphen)
+    required: true
+  storage-root:
+    description: Absolute, pre-provisioned local storage directory
+    default: /var/lib/mostorm/artifacts
+  path:
+    description: One regular file or directory (no globs)
+    required: true
+  retention-days:
+    description: Lifetime in days (1 to 90)
+    default: '7'
+  include-hidden-files:
+    description: Include dotfiles and dot directories
+    default: 'false'
+  if-no-files-found:
+    description: error, warn or ignore
+    default: error
+outputs:
+  artifact-id:
+    description: Repository ID, run ID, attempt and name
+  artifact-digest:
+    description: SHA-256 of the canonical file inventory
+  artifact-size:
+    description: Total file bytes
+  artifact-path:
+    description: Absolute path to the stored or restored files
+  run-attempt:
+    description: Attempt that uploaded the artifact
+runs:
+  using: node24
+  main: index.mjs
