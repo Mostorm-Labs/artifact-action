@@ -1,0 +1,58 @@
+name: Artifact checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-2025, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: 使用打包依赖运行远程传输测试
+        run: node --test test/remote.test.mjs
+      - name: 运行 POSIX 本地存储回归测试
+        if: runner.os != 'Windows'
+        run: node --test test/artifact.test.mjs
+      - name: 验证本地 Action 入口
+        if: runner.os != 'Windows'
+        shell: bash
+        run: |
+          mkdir "$RUNNER_TEMP/artifact-test"
+          echo "STORE=$(realpath "$RUNNER_TEMP/artifact-test")" >> "$GITHUB_ENV"
+      - uses: ./upload
+        if: runner.os != 'Windows'
+        id: upload
+        with:
+          name: demo
+          storage-root: ${{ env.STORE }}
+          path: README.md
+      - uses: ./download
+        if: runner.os != 'Windows'
+        with:
+          name: demo
+          storage-root: ${{ env.STORE }}
+          expected-digest: ${{ steps.upload.outputs.artifact-digest }}
+          path: restored
+      - name: 检查恢复内容
+        if: runner.os != 'Windows'
+        run: cmp README.md restored/README.md
+      - name: 验证提交的 SDK 包可复现
+        if: runner.os == 'Linux'
+        run: |
+          npm ci --ignore-scripts
+          npm run check-dist
