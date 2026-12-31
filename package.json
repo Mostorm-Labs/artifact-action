@@ -3,6 +3,20 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=24" },
-  "scripts": { "test": "node --test" }
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test",
+    "build": "node scripts/build.mjs",
+    "check-dist": "npm run build && git diff --exit-code -- dist"
+  },
+  "dependencies": {
+    "ali-oss": "6.23.0",
+    "yauzl": "3.4.0",
+    "yazl": "3.3.1"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
 }

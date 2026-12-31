@@ -1,9 +1,24 @@
-name: Local artifact upload
-description: Upload files on a shared self-hosted runner filesystem
+name: Artifact upload
+description: Upload files using shared local storage or Alibaba Cloud OSS
 inputs:
   name:
     description: Artifact name (letters, digits, dot, underscore, hyphen)
     required: true
+  storage:
+    description: 'local (shared POSIX filesystem) or remote (object storage)'
+    default: local
+  provider:
+    description: 'Remote provider, set to oss for Alibaba Cloud'
+  bucket:
+    description: 'Private OSS bucket name without scheme or path'
+  region:
+    description: 'OSS region, for example cn-hangzhou'
+  access-key-id:
+    description: 'OSS AccessKey ID, required for remote storage'
+  access-key-secret:
+    description: 'OSS AccessKey secret, required for remote storage'
+  sts-token:
+    description: 'Optional security token for temporary credentials'
   storage-root:
     description: Absolute, pre-provisioned local storage directory
     default: /var/lib/mostorm/artifacts
@@ -11,8 +26,7 @@ inputs:
     description: One regular file or directory (no globs)
     required: true
   retention-days:
-    description: Lifetime in days (1 to 90)
-    default: '7'
+    description: Lifetime in days (1 to 90, default 7 local or 3 remote)
   include-hidden-files:
     description: Include dotfiles and dot directories
     default: 'false'
@@ -23,11 +37,11 @@ outputs:
   artifact-id:
     description: Repository ID, run ID, attempt and name
   artifact-digest:
-    description: SHA-256 of the canonical file inventory
+    description: SHA-256 of the local file inventory or remote ZIP
   artifact-size:
     description: Total file bytes
   artifact-path:
-    description: Absolute path to the stored or restored files
+    description: Absolute path, or the oss:// object URI for remote uploads
   run-attempt:
     description: Attempt that uploaded the artifact
 runs:
